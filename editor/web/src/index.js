@@ -510,6 +510,76 @@ $('saveAsDialogCopyBtn').addEventListener('click', (e) => {
     }, 2000);
   });
 });
+/* Drop empty values (null, undefined, '', empty objects/arrays) recursively */
+function pruneEmpty(value) {
+  if (Array.isArray(value)) {
+    const arr = value.map(pruneEmpty).filter((v) => v !== undefined);
+    return arr.length ? arr : undefined;
+  }
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value)
+      .map(([k, v]) => [k, pruneEmpty(v)])
+      .filter(([, v]) => v !== undefined);
+    return entries.length ? Object.fromEntries(entries) : undefined;
+  }
+  if (value === null || value === undefined || value === '') return undefined;
+  return value;
+}
+
+/* Compact YAML-like format: one top-level key per line, nested objects in flow style */
+function formatCompactParams(params) {
+  const fmtScalar = (v) => {
+    if (typeof v !== 'string') return String(v);
+    // quote only when the bare string would be ambiguous
+    return /^\s|\s$|[,:{}\[\]#"\n]/.test(v) ? JSON.stringify(v) : v;
+  };
+  const fmt = (v) => {
+    if (Array.isArray(v)) return '[' + v.map(fmt).join(', ') + ']';
+    if (v && typeof v === 'object') {
+      return (
+        '{' +
+        Object.entries(v)
+          .map(([k, x]) => `${k}: ${fmt(x)}`)
+          .join(', ') +
+        '}'
+      );
+    }
+    return fmtScalar(v);
+  };
+  const pruned = pruneEmpty(params) ?? {};
+  return Object.entries(pruned)
+    .map(([k, v]) => `${k}: ${fmt(v)}`)
+    .join('\n');
+}
+
+function getDeployWithAiPrompt() {
+  const params = { ...lastCfg };
+  delete params.time;
+  delete params.ray_id;
+  return [
+    'Help me set up an error page for my web server using https://github.com/donlon/cloudflare-error-page. ' +
+      'Ask me where the server program is located, and under what conditions this error page should be shown ' +
+      '(e.g. for every not-found page, or when an error occurs in an app).\n' +
+      'Parameters for the error page (YAML, empty options omitted):\n',
+    formatCompactParams(params),
+  ];
+}
+$('deployWithAiDialog').addEventListener('show.bs.modal', (e) => {
+  const [instructions, yaml] = getDeployWithAiPrompt();
+  const yamlSpan = document.createElement('span');
+  yamlSpan.className = 'deploy-with-ai__params';
+  yamlSpan.textContent = yaml;
+  $('deployWithAiPrompt').replaceChildren(instructions, yamlSpan);
+});
+const deployWithAiCopyPopover = new Popover($('deployWithAiCopyBtn'));
+$('deployWithAiCopyBtn').addEventListener('click', (e) => {
+  navigator.clipboard.writeText($('deployWithAiPrompt').textContent).then(() => {
+    deployWithAiCopyPopover.show();
+    setTimeout(() => {
+      deployWithAiCopyPopover.hide();
+    }, 2000);
+  });
+});
 function toSnakeCase(str, separator = '_') {
   return str
     .toLowerCase()
