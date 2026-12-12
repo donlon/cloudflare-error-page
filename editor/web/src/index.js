@@ -12,6 +12,7 @@ import 'prismjs/components/prism-json.js';
 import 'prismjs/components/prism-python.js';
 import { render as render_cf_error_page } from 'cloudflare-error-page';
 
+import './index.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'prismjs/themes/prism.css';
 

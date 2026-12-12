@@ -1,0 +1,402 @@
+/* ===== Design tokens ===== */
+:root {
+  --accent: #0d6efd;
+  --accent-600: #0b5ed7;
+  --accent-soft: rgba(13, 110, 253, .15);
+  --bg: #eef1f5;
+  --bg-grad: #eef1f5;
+  --panel: #ffffff;
+  --border: #e3e7ee;
+  --border-strong: #d4dae3;
+  --text: #1f2733;
+  --muted: #6b7480;
+  --ok: #16a34a;
+  --ok-soft: #f1fbf5;
+  --ok-border: #cdebd7;
+  --err: #dc2626;
+  --err-soft: #fef5f4;
+  --err-border: #f7cfcb;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 6px 18px rgba(16, 24, 40, .06);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .06);
+
+  --bs-primary: var(--accent);
+  --bs-primary-rgb: 13, 110, 253;
+  --bs-link-color-rgb: 13, 110, 253;
+  --bs-link-hover-color-rgb: 10, 88, 202;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg-grad);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Layout: editor + preview */
+/* On small screens use stacked layout: editor then iframe */
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  height: 100%;
+  padding-top: .5rem;
+  padding-bottom: .5rem;
+}
+
+/* Panels */
+.editor,
+.preview {
+  background: var(--panel);
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.editor-scroll {
+  height: 100%;
+  overflow-y: auto;
+  padding: .8rem;
+}
+
+/* iframe styling */
+.preview-frame {
+  --expanded-height: 100%;
+  width: 100%;
+  height: var(--expanded-height);
+  flex: 1 1 auto;
+  border: 0 !important;
+  background: #fff;
+}
+
+/* On small screens, let both sections expand and the page scroll */
+@media (max-width: 767.98px) {
+
+  html,
+  body {
+    height: auto;
+  }
+
+  .container-fluid.h-100 {
+    height: auto !important;
+  }
+
+  .app {
+    height: auto;
+  }
+
+  .editor,
+  .preview {
+    overflow: visible;
+  }
+
+  .editor-scroll {
+    height: auto;
+    overflow-y: visible;
+  }
+}
+
+/* On md and up, arrange horizontally: editor left, preview right */
+@media (min-width: 768px) {
+  .app {
+    flex-direction: row;
+    align-items: stretch;
+    height: 100vh;
+  }
+
+  .editor {
+    flex: 0 0;
+    min-width: 380px;
+  }
+
+  .preview {
+    flex: 1 1 48%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview-frame {
+    height: 100% !important;
+  }
+}
+
+/* ===== App header ===== */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-left: .3rem;
+  margin-bottom: .7rem;
+}
+
+.app-header__icon {
+  width: 28px;
+  height: 28px;
+  margin-right: 6px;
+  box-sizing: content-box;
+  background: url(../assets/icon-ok.svg) no-repeat left center;
+  background-origin: content-box;
+  background-size: contain;
+}
+
+.app-header__title {
+  display: flex;
+  align-items: center;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.app-header__subtitle {
+  font-size: .82rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ===== Section headings ===== */
+.section-title {
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  /* margin: 0 0 .7rem; */
+}
+
+.editor-scroll hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  opacity: 1;
+  margin: .8rem 0;
+}
+
+/* ===== Forms ===== */
+/* Compact form: label and control same row */
+.form-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: .4rem;
+  gap: .5rem;
+}
+
+.form-row>label {
+  min-width: 6.5rem;
+  max-width: 12rem;
+  margin-bottom: 0;
+  font-weight: 500;
+  font-size: .85rem;
+  color: var(--muted);
+}
+
+.form-row>.control {
+  flex: 1;
+}
+
+textarea.form-control {
+  font-size: 0.95rem;
+}
+
+.form-control::placeholder {
+  color: #aab1bb;
+}
+
+body .form-control:focus,
+body .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .2rem var(--accent-soft);
+}
+
+body .form-check-input:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+body .form-check-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .2rem var(--accent-soft);
+}
+
+/* ===== Status blocks ===== */
+.status-block {
+  position: relative;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: .6rem .7rem;
+  margin-bottom: .5rem;
+  background: #fafbfc;
+  transition: background .3s ease, border-color .3s ease;
+}
+
+.status-block>.d-flex strong {
+  font-size: .9rem;
+}
+
+.status-block .small {
+  color: var(--muted);
+}
+
+.status-ok {
+  background: var(--ok-soft);
+  border-color: var(--ok-border) !important;
+}
+
+.status-error {
+  background: var(--err-soft);
+  border-color: var(--err-border) !important;
+}
+
+/* status dot before the title */
+.status-ok>.d-flex strong::before,
+.status-error>.d-flex strong::before {
+  content: "";
+  display: inline-block;
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  margin-right: .45rem;
+  vertical-align: middle;
+}
+
+.status-ok>.d-flex strong::before {
+  background: var(--ok);
+}
+
+.status-error>.d-flex strong::before {
+  background: var(--err);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+a {
+  color: var(--accent-600);
+  text-decoration-color: rgba(226, 113, 12, .35);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+/* ===== Preview header ===== */
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+  font-size: .8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+/* Compact textarea resizing */
+textarea.compact {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* ===== Modals & list group ===== */
+.modal-content {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(16, 24, 40, .25);
+  font-size: 0.95rem;
+}
+
+.footer-note {
+  font-size: .85rem;
+  color: var(--muted);
+}
+
+.popover {
+  --bs-popover-body-padding-x: 0.7rem !important;
+  --bs-popover-body-padding-y: 0.5rem !important;
+}
+
+.save-as-dialog__container {
+  display: grid;
+  grid-template-areas:
+    "selector"
+    "code"
+    "buttons";
+  height: fit-content;
+  grid-template-columns: auto;
+  gap: 1em;
+}
+
+.save-as-dialog__selector {
+  grid-area: selector;
+  min-width: 10em;
+}
+
+.save-as-dialog__code {
+  grid-area: code;
+  width: 100%;
+  height: 100%;
+  max-height: 1200px !important;
+  font-family: monospace;
+  font-size: 0.9rem !important;
+  overflow: hidden;
+}
+
+.save-as-dialog__buttons {
+  grid-area: buttons;
+  flex-direction: row;
+}
+
+.save-as-dialog__buttons>* {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 576px) {
+  .save-as-dialog__container {
+    grid-template-areas:
+      "selector code"
+      "buttons code";
+    grid-template-columns: auto 2fr;
+    height: 100%;
+  }
+
+  .save-as-dialog__selector {
+    text-align: right;
+  }
+
+  .save-as-dialog__code {
+    min-height: 0 !important;
+  }
+
+  .save-as-dialog__buttons {
+    grid-area: buttons;
+    flex-direction: column;
+    justify-content: flex-end !important;
+  }
+
+  .save-as-dialog__buttons>* {
+    flex: none;
+  }
+}
+
+@media (min-width: 992px) {
+  .save-as-dialog__selector {
+    grid-area: selector;
+    min-width: 13em;
+  }
+}
