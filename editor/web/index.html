@@ -294,7 +294,11 @@
               </button>
             </div>
 
-            <button type="button" id="btnShare" class="btn btn-sm btn-secondary">Create shareable link</button>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                data-bs-target="#deployWithAiDialog">Deploy with AI</button>
+              <button type="button" id="btnShare" class="btn btn-sm btn-secondary">Create shareable link</button>
+            </div>
             <div class="mt-2">
               <div class="input-group input-group-sm">
                 <input id="shareLink" class="form-control" readonly />
@@ -381,6 +385,28 @@
               <pre id="saveAsDialogCode" class="px-2 py-1 h-100"></pre>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal fade" id="deployWithAiDialog" tabindex="-1" aria-labelledby="deployWithAiDialogLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deployWithAiDialogLabel">Deploy with AI</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Paste this prompt into your AI agent to deploy the error page immediately.</p>
+          <pre id="deployWithAiPrompt" class="border rounded px-2 py-1 mb-0 deploy-with-ai__prompt"></pre>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" id="deployWithAiCopyBtn" data-bs-toggle="popover"
+            data-bs-placement="top" data-bs-trigger="manual" data-bs-content="Copied">Copy</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>

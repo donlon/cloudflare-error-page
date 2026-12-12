@@ -510,6 +510,33 @@ $('saveAsDialogCopyBtn').addEventListener('click', (e) => {
     }, 2000);
   });
 });
+function getDeployWithAiPrompt() {
+  const params = { ...lastCfg };
+  delete params.time;
+  delete params.ray_id;
+  return [
+    'Help me set up an error page for my web server using https://github.com/donlon/cloudflare-error-page. ' +
+      'Ask me where the server program is located, and under what conditions this error page should be shown ' +
+      '(e.g. for every not-found page, or when an error occurs in an app).',
+    'Parameters for the error page: ' + JSON.stringify(params),
+  ];
+}
+$('deployWithAiDialog').addEventListener('show.bs.modal', (e) => {
+  const [instructions, paramsLine] = getDeployWithAiPrompt();
+  const paramsSpan = document.createElement('span');
+  paramsSpan.className = 'deploy-with-ai__params';
+  paramsSpan.textContent = paramsLine;
+  $('deployWithAiPrompt').replaceChildren(instructions + '\n', paramsSpan);
+});
+const deployWithAiCopyPopover = new Popover($('deployWithAiCopyBtn'));
+$('deployWithAiCopyBtn').addEventListener('click', (e) => {
+  navigator.clipboard.writeText($('deployWithAiPrompt').textContent).then(() => {
+    deployWithAiCopyPopover.show();
+    setTimeout(() => {
+      deployWithAiCopyPopover.hide();
+    }, 2000);
+  });
+});
 function toSnakeCase(str, separator = '_') {
   return str
     .toLowerCase()
