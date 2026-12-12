@@ -404,8 +404,6 @@ textarea.compact {
 .deploy-with-ai__prompt {
   white-space: pre-wrap;
   word-break: break-word;
-  max-height: 50vh;
-  overflow: auto;
 }
 
 .deploy-with-ai__params {
