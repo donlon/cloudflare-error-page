@@ -96,7 +96,7 @@ def render(
     if more_information:
         for_text = more_information.get('for_text')
         if for_text is not None:
-            more_information['for'] = for_text
+            params['more_information'] = {**more_information, 'for': for_text}
 
     if not params.get('time'):
         utc_now = datetime.now(timezone.utc)
