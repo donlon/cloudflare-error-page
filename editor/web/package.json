@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "format": "prettier src --write",
-    "lint": "eslint .",
+    "lint": "prettier src --check",
     "preview": "npm run build && vite preview"
   },
   "devDependencies": {
