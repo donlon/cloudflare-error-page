@@ -57,6 +57,7 @@ def generate_inlined_css():
             '../images/cf-icon-server.svg',
             '../images/cf-icon-ok.svg',
             '../images/cf-icon-error.svg',
+            '../images/cf-icon-horizontal-arrow.svg',
         ],
         os.path.join(resources_folder, 'styles/main.css'),
     )

@@ -35,14 +35,15 @@
         </header>
         <div class="my-8 bg-gradient-gray">
             <div class="w-240 lg:w-full mx-auto">
-                <div class="clearfix md:px-8">
+                <%_ const show_connections = ['arrow', 'animated'].includes(params.connection_style); // default: hidden -%>
+                <div class="clearfix md:px-8<%= show_connections ? ' relative' : '' %>">
                 <%_
                 const items = [
                     { id: 'browser', icon: 'browser', default_location: 'You', default_name: 'Browser' },
                     { id: 'cloudflare', icon: 'cloud', default_location: 'San Francisco', default_name: 'Cloudflare' },
                     { id: 'host', icon: 'server', default_location: 'Website', default_name: 'Host' }
                 ];
-                items.forEach(({ id, icon, default_location, default_name }) => {
+                items.forEach(({ id, icon, default_location, default_name }, index) => {
                     const item = params[id + '_status'] || {};
                     const status = item.status || 'ok';
                     let text_color;
@@ -55,7 +56,19 @@
                     }
                     const status_text = item.status_text || (status === 'ok' ? 'Working' : 'Error');
                     const is_error_source = params.error_source === id;
+                    let connection;
+                    if (show_connections && index > 0) {
+                        const prev_status = params[items[index - 1].id + '_status']?.status || 'ok';
+                        if (params.connection_style === 'arrow') {
+                            connection = 'arrow';
+                        } else {
+                            connection = status === 'ok' && prev_status === 'ok' ? 'ok' : 'error';
+                        }
+                    }
                 -%>
+                    <%_ if (connection) { -%>
+                    <div class="cf-connection cf-connection-<%= id %> cf-connection-<%= connection %>" aria-hidden="true"></div>
+                    <%_ } -%>
                     <div id="cf-<%= id %>-status" class="<%= is_error_source ? 'cf-error-source' : '' %> relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">
                         <div class="relative mb-10 md:m-0">
                             <span class="cf-icon-<%= icon %> block md:hidden h-20 bg-center bg-no-repeat"></span>

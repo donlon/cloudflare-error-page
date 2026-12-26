@@ -51,6 +51,7 @@
             <select id="presetSelect" class="form-select form-select-sm">
               <option value="default">Internal server error (Default)</option>
               <option value="empty">(Empty)</option>
+              <option value="outage">Cloudflare down, host live</option>
               <option value="catastrophic">Catastrophic failure</option>
               <option value="working">Server working</option>
               <option value="teapot">Teapot</option>
@@ -83,6 +84,17 @@
             <!-- Status blocks -->
             <div class="mb-2">
               <h6 class="section-title mb-2">Status</h6>
+
+              <div class="form-row">
+                <label for="connection_style">Connections</label>
+                <div class="control">
+                  <select id="connection_style" class="form-select form-select-sm">
+                    <option value="none">None</option>
+                    <option value="arrow">Arrow</option>
+                    <option value="animated">Animated</option>
+                  </select>
+                </div>
+              </div>
 
               <!-- Browser -->
               <div id="block_browser" class="status-block status-ok">

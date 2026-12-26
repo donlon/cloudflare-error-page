@@ -164,6 +164,33 @@ params = {
 
 [Demo](https://magicalforest.io/cferr/examples/working)
 
+### Cloudflare is down, host is live
+
+Set `connection_style` to draw the connections between the three icons.
+
+``` Python
+params = {
+    "browser_status": {
+        "status": "ok",
+    },
+    "cloudflare_status": {
+        "status": "error",
+        "status_text": "Down",
+    },
+    "host_status": {
+        "status": "ok",
+        "location": "example.com",
+        "status_text": "Live",
+    },
+    "error_source": "cloudflare",
+    "connection_style": "animated",
+}
+```
+
+- `none` (default): nothing is drawn, like the current Cloudflare error page.
+- `arrow`: the static gray arrows used by older versions of the Cloudflare error page.
+- `animated`: not part of the original page. A moving green line if both ends are `ok`, otherwise a broken red line.
+
 ## FAQ
 
 ### 💡 How to show real user IP / Cloudflare Ray ID / data center location in the error page so that it looks more realistic?
@@ -231,6 +258,8 @@ If you do want to use an error page that pretends to be a Cloudflare one on your
     },
     // Position of the error indicator, valid options are 'browser', 'cloudflare', and 'host'
     "error_source": "host",
+    // Connections between the icons: "none" (default), "arrow" or "animated". Hidden on narrow screens
+    "connection_style": "none",
 
     "what_happened": "<p>There is an internal server error on Cloudflare's network.</p>",
     "what_can_i_do": "<p>Please try again in a few minutes.</p>",

@@ -42,6 +42,7 @@ export interface ErrorPageParams {
   host_status?: StatusItem;
 
   error_source?: "browser" | "cloudflare" | "host";
+  connection_style?: "none" | "arrow" | "animated";
 
   what_happened?: string;
   what_can_i_do?: string;

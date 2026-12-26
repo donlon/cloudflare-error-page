@@ -63,6 +63,9 @@ interface ErrorPageParams {
   
   // Error source indicator
   error_source?: 'browser' | 'cloudflare' | 'host';
+
+  // Connections drawn between the three icons (hidden on narrow screens)
+  connection_style?: 'none' | 'arrow' | 'animated';  // Default: 'none'
   
   // Content sections
   what_happened?: string;           // HTML content

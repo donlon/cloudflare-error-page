@@ -10,7 +10,8 @@ const __dirname = dirname(__filename);
 const testConfigs = [
   { file: '../../examples/default.json', output: 'test-default.html' },
   { file: '../../examples/working.json', output: 'test-working.html' },
-  { file: '../../examples/catastrophic.json', output: 'test-catastrophic.html' }
+  { file: '../../examples/catastrophic.json', output: 'test-catastrophic.html' },
+  { file: '../../examples/outage.json', output: 'test-outage.html' }
 ];
 
 testConfigs.forEach(({ file, output }) => {

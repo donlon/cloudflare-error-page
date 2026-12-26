@@ -59,6 +59,7 @@ class ErrorPageParams(TypedDict):
     host_status: NotRequired[StatusItem]
 
     error_source: NotRequired[Literal['browser', 'cloudflare', 'host']]
+    connection_style: NotRequired[Literal['none', 'arrow', 'animated']]
 
     what_happened: NotRequired[str]
     what_can_i_do: NotRequired[str]

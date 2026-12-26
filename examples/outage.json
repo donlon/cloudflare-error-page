@@ -1,0 +1,20 @@
+{
+    "title": "Internal server error",
+    "error_code": 500,
+    "browser_status": {
+        "status": "ok"
+    },
+    "cloudflare_status": {
+        "status": "error",
+        "status_text": "Down"
+    },
+    "host_status": {
+        "status": "ok",
+        "location": "example.com",
+        "status_text": "Live"
+    },
+    "error_source": "cloudflare",
+    "connection_style": "animated",
+    "what_happened": "<p>There is an internal server error on Cloudflare's network.</p>",
+    "what_can_i_do": "<p>Please try again in a few minutes.</p>"
+}

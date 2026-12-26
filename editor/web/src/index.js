@@ -57,6 +57,26 @@ let initialConfig = {
 const PRESETS = {
   default: structuredClone(initialConfig),
   empty: {},
+  outage: {
+    title: 'Internal server error',
+    error_code: '500',
+    browser_status: {
+      status: 'ok',
+    },
+    cloudflare_status: {
+      status: 'error',
+      status_text: 'Down',
+    },
+    host_status: {
+      status: 'ok',
+      location: 'example.com',
+      status_text: 'Live',
+    },
+    error_source: 'cloudflare',
+    connection_style: 'animated',
+    what_happened: "There is an internal server error on Cloudflare's network.",
+    what_can_i_do: 'Please try again in a few minutes.',
+  },
   catastrophic: {
     title: 'Catastrophic infrastructure failure',
     error_code: '500',
@@ -230,6 +250,8 @@ function loadConfig(cfg) {
   else if (cfg.error_source === 'cloudflare') $('err_cloudflare').checked = true;
   else $('err_host').checked = true;
 
+  $('connection_style').value = cfg.connection_style ?? 'none';
+
   $('what_happened').value = cfg.what_happened ?? '';
   $('what_can_i_do').value = cfg.what_can_i_do ?? '';
 
@@ -271,6 +293,7 @@ function readConfig() {
         value: 'host',
       }
     ).value,
+    connection_style: $('connection_style').value,
     what_happened: $('what_happened').value,
     what_can_i_do: $('what_can_i_do').value,
     perf_sec_by: {

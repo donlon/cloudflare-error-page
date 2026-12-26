@@ -42,7 +42,8 @@
         </header>
         <div class="my-8 bg-gradient-gray">
           <div class="w-240 lg:w-full mx-auto">
-                <div class="clearfix md:px-8">
+                {% set show_connections = params.connection_style in ['arrow', 'animated'] %}{# default: hidden #}
+                <div class="clearfix md:px-8{{ ' relative' if show_connections else '' }}">
                 {% for item_id in ['browser', 'cloudflare', 'host'] %}
                     {% if item_id == 'browser' %}
                         {% set icon = 'browser' %}
@@ -67,6 +68,15 @@
                         {% set text_color = '#bd2426' %}{# text-red-error #}
                     {% endif %}
                     {% set status_text = item.status_text or ('Working' if status == 'ok' else 'Error') %}
+                    {% if show_connections and not loop.first %}
+                        {% if params.connection_style == 'arrow' %}
+                            {% set connection = 'arrow' %}
+                        {% else %}
+                            {% set prev_status = params.get(loop.previtem + '_status', {}).status or 'ok' %}
+                            {% set connection = 'ok' if status == 'ok' and prev_status == 'ok' else 'error' %}
+                        {% endif %}
+                    <div class="cf-connection cf-connection-{{item_id}} cf-connection-{{connection}}" aria-hidden="true"></div>
+                    {% endif %}
                     <div id="cf-{{item_id}}-status" class="{{'cf-error-source' if params.error_source == item_id else ''}} relative w-1/3 md:w-full py-15 md:p-0 md:py-8 md:text-left md:border-solid md:border-0 md:border-b md:border-gray-400 overflow-hidden float-left md:float-none text-center">
                         <div class="relative mb-10 md:m-0">
                             <span class="cf-icon-{{icon}} block md:hidden h-20 bg-center bg-no-repeat"></span>
