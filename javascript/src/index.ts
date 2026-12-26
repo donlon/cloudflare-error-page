@@ -57,7 +57,7 @@ export const baseTemplate: ejs.TemplateFunction = ejs.compile(templateString);
  * Generate random hex string for ray-id
  */
 function genHexString(digits: number): string {
-  const hex = "0123456789ABCDEF";
+  const hex = "0123456789abcdef";
   let output = "";
   for (let i = 0; i < digits; i++) {
     output += hex.charAt(Math.floor(Math.random() * hex.length));
