@@ -443,73 +443,6 @@ function saveFile(content, saveName) {
   window.URL.revokeObjectURL(url);
 }
 
-let saveAsType;
-let saveAsContent;
-
-function updateSaveAsDialog(e) {
-  if (e) {
-    const target = e.target;
-    saveAsType = target.dataset.type;
-  } else {
-    saveAsType = 'json';
-  }
-  let codegen;
-  switch (saveAsType) {
-    case 'js':
-      codegen = jsCodeGen;
-      break;
-    case 'json':
-      codegen = jsonCodeGen;
-      break;
-    case 'python':
-      codegen = pythonCodeGen;
-      break;
-  }
-  const params = { ...lastCfg };
-  delete params.time;
-  delete params.ray_id;
-  let language;
-  if (codegen) {
-    saveAsContent = codegen.generate(params);
-    language = codegen.language;
-  } else if (saveAsType == 'static') {
-    render(); // rerender the page
-    saveAsContent = lastRenderedHtml;
-    language = 'html';
-  } else {
-    throw new Error('unexpected saveAsType=' + saveAsType);
-  }
-  const html = Prism.highlight(saveAsContent, Prism.languages[language], language);
-
-  $('saveAsDialogCode').innerHTML = html;
-  $('saveAsDialogCode').scrollTop = 0;
-
-  document.querySelectorAll('#saveAsDialogTypes button').forEach((element) => {
-    const isCurrent = element.dataset.type == saveAsType;
-    if (isCurrent) {
-      element.classList.add('active');
-    } else {
-      element.classList.remove('active');
-    }
-    element.ariaCurrent = isCurrent;
-  });
-}
-$('saveAsDialog').addEventListener('show.bs.modal', (e) => {
-  updateSaveAsDialog();
-});
-document.querySelectorAll('#saveAsDialogTypes button').forEach((element) => {
-  element.addEventListener('click', updateSaveAsDialog);
-});
-
-const saveAsDialogCopyPopover = new Popover($('saveAsDialogCopyBtn'));
-$('saveAsDialogCopyBtn').addEventListener('click', (e) => {
-  navigator.clipboard.writeText(saveAsContent).then(() => {
-    saveAsDialogCopyPopover.show();
-    setTimeout(() => {
-      saveAsDialogCopyPopover.hide();
-    }, 2000);
-  });
-});
 /* Drop empty values (null, undefined, '', empty objects/arrays) recursively */
 function pruneEmpty(value) {
   if (Array.isArray(value)) {
@@ -552,10 +485,7 @@ function formatCompactParams(params) {
     .join('\n');
 }
 
-function getDeployWithAiPrompt() {
-  const params = { ...lastCfg };
-  delete params.time;
-  delete params.ray_id;
+function getAiAgentPrompt(params) {
   return [
     'Help me set up an error page for my web server using https://github.com/donlon/cloudflare-error-page. ' +
       'Ask me where the server program is located, and under what conditions this error page should be shown ' +
@@ -564,19 +494,80 @@ function getDeployWithAiPrompt() {
     formatCompactParams(params),
   ];
 }
-$('deployWithAiDialog').addEventListener('show.bs.modal', (e) => {
-  const [instructions, yaml] = getDeployWithAiPrompt();
-  const yamlSpan = document.createElement('span');
-  yamlSpan.className = 'deploy-with-ai__params';
-  yamlSpan.textContent = yaml;
-  $('deployWithAiPrompt').replaceChildren(instructions, yamlSpan);
+
+let saveAsType;
+let saveAsContent;
+
+function updateSaveAsDialog(e) {
+  if (e) {
+    const target = e.target;
+    saveAsType = target.dataset.type;
+  } else {
+    saveAsType = 'json';
+  }
+  let codegen;
+  switch (saveAsType) {
+    case 'js':
+      codegen = jsCodeGen;
+      break;
+    case 'json':
+      codegen = jsonCodeGen;
+      break;
+    case 'python':
+      codegen = pythonCodeGen;
+      break;
+  }
+  const params = { ...lastCfg };
+  delete params.time;
+  delete params.ray_id;
+  let language;
+  if (codegen) {
+    saveAsContent = codegen.generate(params);
+    language = codegen.language;
+  } else if (saveAsType == 'static') {
+    render(); // rerender the page
+    saveAsContent = lastRenderedHtml;
+    language = 'html';
+  } else if (saveAsType != 'ai') {
+    throw new Error('unexpected saveAsType=' + saveAsType);
+  }
+  const codeEl = $('saveAsDialogCode');
+  if (saveAsType == 'ai') {
+    const [instructions, yaml] = getAiAgentPrompt(params);
+    saveAsContent = instructions + yaml;
+    const yamlSpan = document.createElement('span');
+    yamlSpan.className = 'ai-agent-prompt__params';
+    yamlSpan.textContent = yaml;
+    codeEl.replaceChildren(instructions, yamlSpan);
+  } else {
+    codeEl.innerHTML = Prism.highlight(saveAsContent, Prism.languages[language], language);
+  }
+  codeEl.classList.toggle('ai-agent-prompt', saveAsType == 'ai');
+  codeEl.scrollTop = 0;
+
+  document.querySelectorAll('#saveAsDialogTypes button').forEach((element) => {
+    const isCurrent = element.dataset.type == saveAsType;
+    if (isCurrent) {
+      element.classList.add('active');
+    } else {
+      element.classList.remove('active');
+    }
+    element.ariaCurrent = isCurrent;
+  });
+}
+$('saveAsDialog').addEventListener('show.bs.modal', (e) => {
+  updateSaveAsDialog();
 });
-const deployWithAiCopyPopover = new Popover($('deployWithAiCopyBtn'));
-$('deployWithAiCopyBtn').addEventListener('click', (e) => {
-  navigator.clipboard.writeText($('deployWithAiPrompt').textContent).then(() => {
-    deployWithAiCopyPopover.show();
+document.querySelectorAll('#saveAsDialogTypes button').forEach((element) => {
+  element.addEventListener('click', updateSaveAsDialog);
+});
+
+const saveAsDialogCopyPopover = new Popover($('saveAsDialogCopyBtn'));
+$('saveAsDialogCopyBtn').addEventListener('click', (e) => {
+  navigator.clipboard.writeText(saveAsContent).then(() => {
+    saveAsDialogCopyPopover.show();
     setTimeout(() => {
-      deployWithAiCopyPopover.hide();
+      saveAsDialogCopyPopover.hide();
     }, 2000);
   });
 });
@@ -593,6 +584,7 @@ const saveAsExtensions = {
   json: 'json',
   python: 'py',
   static: 'html',
+  ai: 'txt',
 };
 $('saveAsDialogSaveBtn').addEventListener('click', (e) => {
   let name = lastCfg.title || 'Internal server error';
@@ -601,9 +593,12 @@ $('saveAsDialogSaveBtn').addEventListener('click', (e) => {
     case 'python':
       name += ' example';
       break;
+    case 'ai':
+      name += ' ai prompt';
+      break;
   }
   const separator = saveAsType == 'python' ? '_' : '-';
-  const ext = saveAsExtensions[saveAsType] ?? txt;
+  const ext = saveAsExtensions[saveAsType] ?? 'txt';
   const saveName = `${toSnakeCase(name, separator)}.${ext}`;
   saveFile(saveAsContent, saveName);
 });
